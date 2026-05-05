@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teamuitje Golf Countdown</title>
+  <style>
+    :root {
+      --bg1: #071a10;
+      --bg2: #0f5132;
+      --green: #65d46e;
+      --green-soft: #9cf0a6;
+      --gold: #ffd166;
+      --white: #f8fff9;
+      --glass: rgba(255,255,255,0.12);
+      --glass-border: rgba(255,255,255,0.22);
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,209,102,0.18), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(156,240,166,0.12), transparent 25%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .sky-glow,
+    .sky-glow::before,
+    .sky-glow::after {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: -2;
+      animation: drift 14s ease-in-out infinite;
+    }
+
+    .sky-glow {
+      width: 320px;
+      height: 320px;
+      background: rgba(101, 212, 110, 0.18);
+      top: 8%;
+      left: 8%;
+    }
+
+    .sky-glow::before,
+    .sky-glow::after {
+      content: "";
+    }
+
+    .sky-glow::before {
+      width: 240px;
+      height: 240px;
+      background: rgba(255, 209, 102, 0.2);
+      right: -60vw;
+      top: 10vh;
+      animation-duration: 18s;
+    }
+
+    .sky-glow::after {
+      width: 280px;
+      height: 280px;
+      background: rgba(255,255,255,0.09);
+      left: 25vw;
+      top: 60vh;
+      animation-duration: 20s;
+    }
+
+    .floating-ball {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, #ffffff 0 35%, #e7f5e8 36% 100%);
+      box-shadow:
+        inset -6px -8px 10px rgba(0,0,0,0.08),
+        0 8px 20px rgba(255,255,255,0.18);
+      opacity: 0.9;
+      z-index: -1;
+      animation: floatBall linear infinite;
+    }
+
+    .floating-ball::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(0,0,0,0.08) 0 1px, transparent 1px),
+        radial-gradient(circle at 65% 45%, rgba(0,0,0,0.08) 0 1px, transparent 1px),
+        radial-gradient(circle at 45% 70%, rgba(0,0,0,0.08) 0 1px, transparent 1px);
+      background-size: 10px 10px;
+      mix-blend-mode: multiply;
+      opacity: 0.4;
+    }
+
+    .ball-1 { left: 6%; top: 18%; animation-duration: 17s; }
+    .ball-2 { right: 8%; top: 22%; animation-duration: 20s; width: 20px; height: 20px; }
+    .ball-3 { left: 14%; bottom: 10%; animation-duration: 22s; width: 16px; height: 16px; }
+    .ball-4 { right: 15%; bottom: 14%; animation-duration: 19s; width: 22px; height: 22px; }
+
+    .card {
+      width: min(100%, 980px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.07));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: auto -10% -45% auto;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(255,209,102,0.2), transparent 70%);
+      animation: pulse 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      animation: fadeUp 0.8s ease-out both;
+    }
+
+    .badge-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      box-shadow: 0 0 12px var(--green-soft);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.3rem, 6vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      max-width: 10ch;
+      animation: fadeUp 1s ease-out 0.1s both;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 60ch;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: rgba(248,255,249,0.86);
+      animation: fadeUp 1s ease-out 0.2s both;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 16px;
+      margin: 30px 0 24px;
+      animation: fadeUp 1s ease-out 0.3s both;
+    }
+
+    .time-box {
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      padding: 22px 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transform: translateY(0);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .time-box:hover {
+      transform: translateY(-4px) scale(1.01);
+      background: rgba(255,255,255,0.14);
+    }
+
+    .time-box::after {
+      content: "";
+      position: absolute;
+      inset: -40% 35% auto;
+      height: 120px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent);
+      transform: rotate(18deg);
+      pointer-events: none;
+    }
+
+    .value {
+      display: block;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .label {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(248,255,249,0.72);
+    }
+
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      animation: fadeUp 1s ease-out 0.4s both;
+    }
+
+    .pill {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(248,255,249,0.92);
+      font-size: 0.95rem;
+    }
+
+    .visual {
+      min-height: 360px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeUp 1s ease-out 0.5s both;
+    }
+
+    .green {
+      width: min(340px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 35%, #6fdd79 0 18%, #43b357 19% 55%, #2a8b45 56% 100%);
+      box-shadow:
+        inset 0 18px 40px rgba(255,255,255,0.18),
+        inset 0 -30px 40px rgba(0,0,0,0.16),
+        0 25px 50px rgba(0,0,0,0.28);
+      position: relative;
+      animation: bob 4s ease-in-out infinite;
+    }
+
+    .green::before {
+      content: "";
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      background: radial-gradient(circle, #0b2f1b 0 45%, #06140c 46% 100%);
+      border-radius: 50%;
+      top: 38%;
+      left: 53%;
+      transform: translate(-50%, -50%);
+      box-shadow: inset 0 6px 12px rgba(255,255,255,0.08);
+    }
+
+    .flag {
+      position: absolute;
+      top: 18%;
+      left: 53%;
+      width: 4px;
+      height: 34%;
+      background: linear-gradient(180deg, #f0f0f0, #cfd8dc);
+      transform-origin: bottom center;
+      animation: sway 2.8s ease-in-out infinite;
+    }
+
+    .flag::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 4px;
+      width: 72px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--gold), #ff9f1c);
+      clip-path: polygon(0 0, 100% 16%, 82% 100%, 0 82%);
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+      animation: flutter 1.8s ease-in-out infinite;
+    }
+
+    .golf-ball-main {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      right: 10%;
+      bottom: 18%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0 35%, #e9f6ea 36% 100%);
+      box-shadow:
+        inset -10px -12px 16px rgba(0,0,0,0.08),
+        0 14px 30px rgba(0,0,0,0.18);
+      animation: ballBounce 3.4s ease-in-out infinite;
+    }
+
+    .golf-ball-main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(circle at 22% 28%, rgba(0,0,0,0.08) 0 2px, transparent 2px),
+        radial-gradient(circle at 52% 22%, rgba(0,0,0,0.08) 0 2px, transparent 2px),
+        radial-gradient(circle at 70% 40%, rgba(0,0,0,0.08) 0 2px, transparent 2px),
+        radial-gradient(circle at 35% 62%, rgba(0,0,0,0.08) 0 2px, transparent 2px),
+        radial-gradient(circle at 60% 72%, rgba(0,0,0,0.08) 0 2px, transparent 2px);
+      opacity: 0.45;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      color: rgba(248,255,249,0.72);
+      font-size: 0.95rem;
+      animation: fadeUp 1s ease-out 0.6s both;
+    }
+
+    .done {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(101,212,110,0.18);
+      border: 1px solid rgba(156,240,166,0.24);
+      display: none;
+      font-weight: 600;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0,0,0) scale(1); }
+      50% { transform: translate3d(18px,-20px,0) scale(1.08); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    @keyframes flutter {
+      0%, 100% { transform: skewY(0deg) scaleY(1); }
+      50% { transform: skewY(5deg) scaleY(1.03); }
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes ballBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(10deg); }
+    }
+
+    @keyframes floatBall {
+      0% { transform: translateY(0) translateX(0); }
+      25% { transform: translateY(-12px) translateX(8px); }
+      50% { transform: translateY(4px) translateX(-6px); }
+      75% { transform: translateY(-8px) translateX(4px); }
+      100% { transform: translateY(0) translateX(0); }
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .visual {
+        min-height: 280px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .card { padding: 22px; border-radius: 24px; }
+      .countdown {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pill, .badge { font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-glow"></div>
+  <div class="floating-ball ball-1"></div>
+  <div class="floating-ball ball-2"></div>
+  <div class="floating-ball ball-3"></div>
+  <div class="floating-ball ball-4"></div>
+
+  <main class="card">
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Teamuitje • Golf Edition
+        </div>
+
+        <h1>We tellen af naar de eerste swing ⛳</h1>
+        <p class="subtitle">
+          Nog even en dan staan we klaar voor een gezellig teamuitje op de golfbaan.
+          Trek je beste swing uit de kast — op <strong>7 mei 2026 om 15:00</strong> gaan we los.
+        </p>
+
+        <div class="countdown" id="countdown">
+          <div class="time-box"><span class="value" id="days">00</span><span class="label">Dagen</span></div>
+          <div class="time-box"><span class="value" id="hours">00</span><span class="label">Uren</span></div>
+          <div class="time-box"><span class="value" id="minutes">00</span><span class="label">Minuten</span></div>
+          <div class="time-box"><span class="value" id="seconds">00</span><span class="label">Seconden</span></div>
+        </div>
+
+        <div class="details">
+          <div class="pill">📅 Donderdag 7 mei 2026</div>
+          <div class="pill">🕒 Start om 15:00</div>
+          <div class="pill">🏌️ Golf, fun & team vibes</div>
+        </div>
+
+        <div class="done" id="doneMessage">
+          Het is zover — tijd om te golfen! Veel plezier met het teamuitje! ⛳🎉
+        </div>
+
+        <p class="footer-note">
+          Klaar voor een middag vol sportiviteit, lachen en hopelijk een paar verrassend goede slagen.
+        </p>
+      </div>
+
+      <div class="visual" aria-hidden="true">
+        <div class="green">
+          <div class="flag"></div>
+          <div class="golf-ball-main"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const targetDate = new Date('2026-05-07T15:00:00');
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const doneMessage = document.getElementById('doneMessage');
+
+    function pad(value) {
+      return String(value).padStart(2, '0');
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        doneMessage.style.display = 'block';
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((distance / (1000 * 60)) % 60);
+      const seconds = Math.floor((distance / 1000) % 60);
+
+      daysEl.textContent = pad(days);
+      hoursEl.textContent = pad(hours);
+      minutesEl.textContent = pad(minutes);
+      secondsEl.textContent = pad(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
