@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teamuitje Golf Countdown</title>
+  <title>Teamuitje Golf Countdown Arcade</title>
   <style>
     :root {
       --bg1: #071a10;
@@ -21,6 +21,9 @@
       --confetti-2: #ff7eb6;
       --confetti-3: #7bdff2;
       --confetti-4: #9cf0a6;
+      --danger: #ff5757;
+      --score-bg: rgba(5, 22, 14, 0.72);
+      --ink: #0b2116;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +31,7 @@
     html, body {
       margin: 0;
       min-height: 100%;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Sora", "Segoe UI", sans-serif;
       color: var(--white);
       background:
         radial-gradient(circle at 20% 20%, rgba(255,209,102,0.18), transparent 25%),
@@ -36,6 +39,29 @@
         linear-gradient(135deg, var(--bg1), var(--bg2));
       overflow-x: hidden;
       cursor: crosshair;
+    }
+
+    body.easter-space {
+      background:
+        radial-gradient(circle at 18% 10%, rgba(123, 223, 242, 0.2), transparent 26%),
+        radial-gradient(circle at 82% 20%, rgba(255, 126, 182, 0.22), transparent 28%),
+        linear-gradient(155deg, #031126, #152754 42%, #263f7a 100%);
+    }
+
+    body.easter-day {
+      background:
+        radial-gradient(circle at 30% 16%, rgba(255,255,255,0.34), transparent 28%),
+        radial-gradient(circle at 80% 30%, rgba(255,209,102,0.22), transparent 25%),
+        linear-gradient(155deg, #4fb3f6, #37d0b8 46%, #6ddb76 100%);
+      color: #082315;
+    }
+
+    body.easter-day .subtitle,
+    body.easter-day .interaction-note,
+    body.easter-day .footer-note,
+    body.easter-day .label,
+    body.easter-day .pill {
+      color: rgba(8, 35, 21, 0.86);
     }
 
     body {
@@ -201,6 +227,167 @@
       position: relative;
       overflow: hidden;
       transition: transform 180ms ease;
+    }
+
+    .card.party {
+      animation: partyPulse 700ms ease-in-out 2;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      display: grid;
+      gap: 8px;
+      min-width: 190px;
+    }
+
+    .hud-item {
+      background: var(--score-bg);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.26);
+    }
+
+    .hud strong {
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hud-flash {
+      animation: hudFlash 0.6s ease;
+    }
+
+    .achievement-panel {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 14px;
+      max-width: 560px;
+    }
+
+    .achievement-title {
+      margin: 0 0 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .achievement-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      color: rgba(248,255,249,0.9);
+      font-size: 0.92rem;
+    }
+
+    .secret-zone {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: auto;
+      z-index: 9;
+    }
+
+    .secret-zone::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.25);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .show-hitboxes .secret-zone::after {
+      opacity: 1;
+    }
+
+    #zoneFlag { top: 18%; left: 72%; }
+    #zoneBall { top: 68%; left: 75%; }
+    #zoneCard { top: 4%; right: 2%; }
+
+    .floating-text {
+      position: fixed;
+      z-index: 30;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+      text-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      pointer-events: none;
+      animation: floatText 1300ms ease forwards;
+      transform: translate(-50%, -50%);
+    }
+
+    .birdie {
+      color: #f8ff9b;
+    }
+
+    .bogey {
+      color: #ffae88;
+    }
+
+    .bonus {
+      color: #9cf0a6;
+    }
+
+    .meteor {
+      position: fixed;
+      top: -90px;
+      left: -90px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 35%, #7bdff2 36% 100%);
+      box-shadow: 0 0 24px #7bdff2;
+      z-index: 4;
+      pointer-events: none;
+      animation: meteorFall 1300ms linear forwards;
+    }
+
+    .meteor::before {
+      content: "";
+      position: absolute;
+      width: 110px;
+      height: 4px;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, rgba(123,223,242,0), rgba(123,223,242,0.8));
+      border-radius: 999px;
+    }
+
+    .overlay-message {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(2, 10, 6, 0.5);
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay-message.show {
+      opacity: 1;
+    }
+
+    .overlay-inner {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.3);
+      backdrop-filter: blur(8px);
+      padding: 20px 24px;
+      border-radius: 16px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 420px;
     }
 
     .card::before {
@@ -518,6 +705,31 @@
       100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
     }
 
+    @keyframes floatText {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.85); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -180%) scale(1.1); }
+    }
+
+    @keyframes meteorFall {
+      0% { transform: translate(0, 0) scale(0.9); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translate(calc(100vw + 150px), calc(100vh + 180px)) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes partyPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.01) rotate(-0.5deg); }
+      50% { transform: scale(1.015) rotate(0.6deg); }
+      75% { transform: scale(1.01) rotate(-0.4deg); }
+    }
+
+    @keyframes hudFlash {
+      0% { box-shadow: 0 0 0 rgba(156,240,166,0); }
+      50% { box-shadow: 0 0 24px rgba(156,240,166,0.7); }
+      100% { box-shadow: 0 0 0 rgba(156,240,166,0); }
+    }
+
     @media (max-width: 860px) {
       .hero {
         grid-template-columns: 1fr;
@@ -535,10 +747,31 @@
         grid-template-columns: repeat(2, 1fr);
       }
       .pill, .badge, .interaction-note { font-size: 0.88rem; }
+      .hud {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hud-item { min-width: 0; }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+  <aside class="hud" aria-live="polite">
+    <div class="hud-item" id="scoreHud">Score: <strong id="scoreValue">0</strong></div>
+    <div class="hud-item" id="streakHud">Streak: <strong id="streakValue">0</strong></div>
+    <div class="hud-item">Combos: <strong id="comboHint">Type: BIRDIE</strong></div>
+    <div class="hud-item">Secrets: <strong id="secretCount">0/8</strong></div>
+  </aside>
+
+  <div class="overlay-message" id="overlayMessage" aria-live="assertive">
+    <div class="overlay-inner" id="overlayInner">Secret unlocked!</div>
+  </div>
+
   <div class="sky-glow"></div>
   <div class="floating-ball ball-1"></div>
   <div class="floating-ball ball-2"></div>
@@ -574,6 +807,20 @@
 
         <p class="interaction-note">Klik ergens op de pagina voor rondvliegende golfballetjes en confetti ✨</p>
 
+        <div class="achievement-panel">
+          <p class="achievement-title">Easter Eggs</p>
+          <ul class="achievement-list" id="achievementList">
+            <li data-key="birdie">Typ BIRDIE</li>
+            <li data-key="hole">Typ HOLEINONE</li>
+            <li data-key="konami">Doe de Konami-code (↑ ↑ ↓ ↓ ← → ← → b a)</li>
+            <li data-key="party">Druk 5x snel op spatie</li>
+            <li data-key="triple">3 snelle kliks binnen 900ms</li>
+            <li data-key="zones">Vind alle verborgen klikzones</li>
+            <li data-key="day">Typ SUNRISE</li>
+            <li data-key="debug">Typ SHOWME</li>
+          </ul>
+        </div>
+
         <div class="done" id="doneMessage">
           Het is zover — tijd om te golfen! Veel plezier met het teamuitje! ⛳🎉
         </div>
@@ -588,6 +835,9 @@
           <div class="flag"></div>
           <div class="golf-ball-main"></div>
         </div>
+        <button class="secret-zone" id="zoneFlag" aria-label="Verborgen zone vlag"></button>
+        <button class="secret-zone" id="zoneBall" aria-label="Verborgen zone bal"></button>
+        <button class="secret-zone" id="zoneCard" aria-label="Verborgen zone kaart"></button>
       </div>
     </section>
   </main>
@@ -601,6 +851,117 @@
     const secondsEl = document.getElementById('seconds');
     const doneMessage = document.getElementById('doneMessage');
     const card = document.getElementById('card');
+    const scoreValue = document.getElementById('scoreValue');
+    const streakValue = document.getElementById('streakValue');
+    const secretCount = document.getElementById('secretCount');
+    const scoreHud = document.getElementById('scoreHud');
+    const streakHud = document.getElementById('streakHud');
+    const overlayMessage = document.getElementById('overlayMessage');
+    const overlayInner = document.getElementById('overlayInner');
+    const achievementList = document.getElementById('achievementList');
+
+    let score = 0;
+    let streak = 0;
+    let lastClickTime = 0;
+    let clickBurst = [];
+    let spacePresses = [];
+    let zonesFound = new Set();
+    const unlocked = new Set();
+    const requiredSecrets = 8;
+
+    const typedHistory = [];
+    const konamiTarget = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    const konamiBuffer = [];
+
+    function updateHud() {
+      scoreValue.textContent = String(score);
+      streakValue.textContent = String(streak);
+      secretCount.textContent = `${unlocked.size}/${requiredSecrets}`;
+    }
+
+    function flashHud() {
+      scoreHud.classList.remove('hud-flash');
+      streakHud.classList.remove('hud-flash');
+      void scoreHud.offsetWidth;
+      scoreHud.classList.add('hud-flash');
+      streakHud.classList.add('hud-flash');
+    }
+
+    function popup(text, x, y, className = 'bonus') {
+      const el = document.createElement('div');
+      el.className = `floating-text ${className}`;
+      el.textContent = text;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function showOverlay(text) {
+      overlayInner.textContent = text;
+      overlayMessage.classList.add('show');
+      setTimeout(() => overlayMessage.classList.remove('show'), 1250);
+    }
+
+    function markAchievement(key) {
+      if (unlocked.has(key)) return;
+      unlocked.add(key);
+      const node = achievementList.querySelector(`[data-key="${key}"]`);
+      if (node) {
+        node.style.textDecoration = 'line-through';
+        node.style.color = 'rgba(156,240,166,0.95)';
+      }
+      score += 50;
+      showOverlay(`Easter egg gevonden: ${key.toUpperCase()} (+50)`);
+      updateHud();
+
+      if (unlocked.size === requiredSecrets) {
+        massiveCelebration();
+      }
+    }
+
+    function addPoints(amount, x, y, label = `+${amount}`) {
+      score += amount;
+      streak += 1;
+      updateHud();
+      flashHud();
+      popup(label, x, y, 'bonus');
+    }
+
+    function missPenalty(x, y) {
+      streak = 0;
+      score = Math.max(0, score - 5);
+      updateHud();
+      popup('-5 bogey', x, y, 'bogey');
+    }
+
+    function spawnMeteorWave(count = 6) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const meteor = document.createElement('div');
+          meteor.className = 'meteor';
+          meteor.style.left = `${Math.random() * 40 - 20}vw`;
+          meteor.style.top = `${Math.random() * 25 - 15}vh`;
+          document.body.appendChild(meteor);
+          setTimeout(() => meteor.remove(), 1300);
+        }, i * 120);
+      }
+    }
+
+    function massiveCelebration() {
+      card.classList.add('party');
+      showOverlay('Alle easter eggs gevonden! Master Golfer!');
+      spawnMeteorWave(12);
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          const x = Math.random() * window.innerWidth;
+          const y = Math.random() * window.innerHeight;
+          createConfetti(x, y);
+          createTrailRing(x, y);
+        }, i * 110);
+      }
+      setTimeout(() => card.classList.remove('party'), 1600);
+    }
 
     function pad(value) {
       return String(value).padStart(2, '0');
@@ -681,6 +1042,98 @@
       setTimeout(() => ball.remove(), 1200);
     }
 
+    function checkTypedSecrets() {
+      const text = typedHistory.join('');
+      if (text.endsWith('birdie')) {
+        markAchievement('birdie');
+        addPoints(25, window.innerWidth * 0.5, 140, '+25 Birdie');
+        spawnMeteorWave(4);
+      }
+      if (text.endsWith('holeinone')) {
+        markAchievement('hole');
+        score += 120;
+        updateHud();
+        showOverlay('HOLE IN ONE! +120');
+        for (let i = 0; i < 7; i++) {
+          createConfetti(window.innerWidth * 0.5 + Math.random() * 160 - 80, window.innerHeight * 0.35 + Math.random() * 120 - 60);
+        }
+      }
+      if (text.endsWith('sunrise')) {
+        document.body.classList.toggle('easter-day');
+        markAchievement('day');
+      }
+      if (text.endsWith('showme')) {
+        document.body.classList.toggle('show-hitboxes');
+        markAchievement('debug');
+      }
+      if (text.endsWith('galaxy')) {
+        document.body.classList.toggle('easter-space');
+        showOverlay('Galaxy mode toggled');
+      }
+    }
+
+    function trackKonami(key) {
+      const normalized = key.length === 1 ? key.toLowerCase() : key;
+      konamiBuffer.push(normalized);
+      if (konamiBuffer.length > konamiTarget.length) {
+        konamiBuffer.shift();
+      }
+      if (konamiBuffer.join('|') === konamiTarget.join('|')) {
+        markAchievement('konami');
+        score += 100;
+        updateHud();
+        showOverlay('Konami boost unlocked +100');
+        document.body.classList.toggle('easter-space');
+        spawnMeteorWave(8);
+      }
+    }
+
+    function checkSpaceParty(now) {
+      spacePresses.push(now);
+      spacePresses = spacePresses.filter((t) => now - t < 1300);
+      if (spacePresses.length >= 5) {
+        markAchievement('party');
+        card.classList.add('party');
+        score += 70;
+        updateHud();
+        spawnMeteorWave(5);
+        setTimeout(() => card.classList.remove('party'), 1200);
+        spacePresses = [];
+      }
+    }
+
+    document.addEventListener('keydown', (event) => {
+      const now = Date.now();
+      if (event.key === ' ') {
+        event.preventDefault();
+        checkSpaceParty(now);
+      }
+      if (/^[a-z]$/i.test(event.key)) {
+        typedHistory.push(event.key.toLowerCase());
+        if (typedHistory.length > 30) typedHistory.shift();
+        checkTypedSecrets();
+      }
+      trackKonami(event.key);
+    });
+
+    document.querySelectorAll('.secret-zone').forEach((zone) => {
+      zone.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const id = zone.id;
+        if (!zonesFound.has(id)) {
+          zonesFound.add(id);
+          addPoints(30, event.clientX, event.clientY, '+30 secret');
+          showOverlay(`Verborgen zone gevonden (${zonesFound.size}/3)`);
+          if (zonesFound.size === 3) {
+            markAchievement('zones');
+          }
+        } else {
+          addPoints(8, event.clientX, event.clientY, '+8 revisit');
+        }
+        createConfetti(event.clientX, event.clientY);
+      });
+    });
+
     let sparkleTicking = false;
     document.addEventListener('pointermove', (event) => {
       if (sparkleTicking) return;
@@ -703,6 +1156,23 @@
     document.addEventListener('click', (event) => {
       const x = event.clientX;
       const y = event.clientY;
+      const now = Date.now();
+
+      clickBurst.push(now);
+      clickBurst = clickBurst.filter((t) => now - t < 900);
+      if (clickBurst.length >= 3) {
+        markAchievement('triple');
+        addPoints(40, x, y, '+40 combo');
+        clickBurst = [];
+      }
+
+      if (now - lastClickTime > 1000 && Math.random() > 0.7) {
+        missPenalty(x, y);
+      } else {
+        addPoints(6 + Math.floor(Math.random() * 8), x, y);
+      }
+      lastClickTime = now;
+
       createTrailRing(x, y);
       createConfetti(x, y);
       launchBall(x, y);
@@ -713,7 +1183,15 @@
     });
 
     updateCountdown();
+    updateHud();
     setInterval(updateCountdown, 1000);
+    setInterval(() => {
+      if (Math.random() > 0.75) {
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+        createSparkle(x, y);
+      }
+    }, 650);
   </script>
 </body>
 </html>
